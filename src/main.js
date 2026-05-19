@@ -20,6 +20,14 @@ const head = createHead({
 app.use(head);
 app.use(router);
 
+app.config.errorHandler = (err, _instance, _info) => {
+    // Silk browser has no dev console. Use an alert() for that.
+    // See https://docs.aws.amazon.com/silk/latest/developerguide/user-agent.html for userAgent.
+    if (/\WSilk\//i.test(navigator.userAgent)) {
+        alert("Caught error (since this is Silk browser, we use alert()):\n" + err);
+    }
+};
+
 app.mount('#app');
 
 mermaid.initialize({
