@@ -9,11 +9,21 @@ import App from './App.vue';
 import router from './router';
 import mermaid from "mermaid";
 
+let developmentStage = '';
+if (process.env.NODE_ENV === 'development') {
+    developmentStage = 'Development';
+} else if (window.env.DEVELOPMENT_STAGE || import.meta.env.VITE_DEVELOPMENT_STAGE) {
+    developmentStage = window.env.DEVELOPMENT_STAGE || import.meta.env.VITE_DEVELOPMENT_STAGE;
+}
+
+const appName = 'tH-Wiki';
+const suffixAppName = appName + ((developmentStage !== '') ? ` (${developmentStage})` : '');
+
 const app = createApp(App);
 const head = createHead({
     init: [
         {
-            titleTemplate: title => title ? `${title} · tH-Wiki` : 'tH-Wiki'
+            titleTemplate: title => title ? `${title} · ${suffixAppName}` : suffixAppName
         }
     ]
 });
