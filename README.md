@@ -58,6 +58,13 @@ bun i
 bun dev
 ```
 
+When using a hostname (e.g. testing on a tablet device, connecting to the dev server),
+you must allow that host to avoid the `Blocked request. This host ("...") is not allowed.` error:
+
+```sh
+__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS="devhost.your.home" bun dev -- --host
+```
+
 ### Compile and Minify for Production
 
 ```sh
