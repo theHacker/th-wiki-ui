@@ -197,14 +197,18 @@
                                 <i class="fas fa-clock" />
                                 Creation Time
                             </div>
-                            <div>{{ new Date(wikiPage.creationTime).toLocaleString() }}</div>
+                            <div>
+                                <DateTime :datetime="wikiPage.creationTime" />
+                            </div>
                         </div>
                         <div class="col-12 col-md-6">
                             <div class="icon-link">
                                 <i class="fas fa-clock" />
                                 Modification Time
                             </div>
-                            <div>{{ new Date(wikiPage.modificationTime).toLocaleString() }}</div>
+                            <div>
+                                <DateTime :datetime="wikiPage.modificationTime" />
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -258,6 +262,7 @@ import AttachmentsTab from "@/components/general/AttachmentsTab.vue";
 import {syncStateToQueryString} from "@/helper/query-string-state.js";
 import BaseAlert from "@/components/BaseAlert.vue";
 import TableOfContents from "@/components/wiki/TableOfContents.vue";
+import DateTime from "@/components/DateTime.vue";
 
 const route = useRoute();
 const router = useRouter();

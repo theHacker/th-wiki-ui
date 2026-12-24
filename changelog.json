@@ -10,6 +10,10 @@
         {
           "type": "feature",
           "text": "Support for old Silk browser (Amazon Fire HD 10 tablet)"
+        },
+        {
+          "type": "feature",
+          "text": "Processing time zone offset from the server, displaying in local time"
         }
       ]
     },

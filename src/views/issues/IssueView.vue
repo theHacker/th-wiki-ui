@@ -253,14 +253,18 @@
                                     <i class="fas fa-clock" />
                                     Creation Time
                                 </div>
-                                <div>{{ new Date(issue.creationTime).toLocaleString() }}</div>
+                                <div>
+                                    <DateTime :datetime="issue.creationTime" />
+                                </div>
                             </div>
                             <div class="col-12 col-md-6">
                                 <div class="icon-link">
                                     <i class="fas fa-clock" />
                                     Modification Time
                                 </div>
-                                <div>{{ new Date(issue.modificationTime).toLocaleString() }}</div>
+                                <div>
+                                    <DateTime :datetime="issue.modificationTime" />
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -512,7 +516,7 @@
                                     <div><b>Due date</b></div>
 
                                     <div v-if="issue.dueDate" :class="isOverdue(issue) ? 'text-danger fw-bold' : null">
-                                        {{ new Date(issue.dueDate).toLocaleDateString() }}
+                                        {{ issue.dueDate }}
 
                                         <span v-if="!issue.issueStatus.doneStatus" :title="isOverdue(issue) ? 'overdue' : null">
                                             <i class="fas fa-clock" :class="getDueColor(issue)" />
@@ -525,12 +529,7 @@
                                     <div><b>Done time</b></div>
 
                                     <div v-if="issue.doneTime">
-                                        <time
-                                            :datetime="issue.doneTime"
-                                            :title="new Date(issue.doneTime).toLocaleString()"
-                                        >
-                                            {{ new Date(issue.doneTime).toLocaleDateString() }}
-                                        </time>
+                                        <DateTime :datetime="issue.doneTime" show-date-only />
                                     </div>
                                     <div v-else class="fst-italic">– none –</div>
                                 </div>
@@ -594,6 +593,7 @@ import BaseAlert from "@/components/BaseAlert.vue";
 import AttachmentsTab from "@/components/general/AttachmentsTab.vue";
 import {syncStateToQueryString} from "@/helper/query-string-state.js";
 import {UserPreferencesKeys, refSyncStateToUserPreferences} from "@/helper/local-storage.js";
+import DateTime from "@/components/DateTime.vue";
 
 const route = useRoute();
 const router = useRouter();
