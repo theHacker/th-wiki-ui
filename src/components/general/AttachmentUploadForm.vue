@@ -82,7 +82,7 @@
             <label class="form-label">Last modified time</label>
             <input class="form-control" type="text" :value="model.lastModifiedTime || '– no timestamp –'" disabled />
             <div class="form-text">
-                <small>Time is in UTC. Timezones are not supported (yet).</small>
+                <small>A file's timestamp is in UTC always.</small>
             </div>
         </div>
 
@@ -149,7 +149,7 @@ function onFileChange(e) {
 
         model.value.file = file;
         model.value.filename = file.name;
-        model.value.lastModifiedTime = formatDateAsUTCWithoutTimezone(new Date(file.lastModified));
+        model.value.lastModifiedTime = formatDateAsUTC(new Date(file.lastModified));
         feedbackMessage.value = FeedbackMessage.SELECTED_FILE;
     }
 }
@@ -163,7 +163,7 @@ async function onPaste(e) {
 
         model.value.file = file;
         model.value.filename = file.name;
-        model.value.lastModifiedTime = formatDateAsUTCWithoutTimezone(new Date(file.lastModified));
+        model.value.lastModifiedTime = formatDateAsUTC(new Date(file.lastModified));
         feedbackMessage.value = FeedbackMessage.PASTED_FILE;
         return;
     }
@@ -218,13 +218,11 @@ function getAsStringPromise(item) {
 /**
  * Formats a `Date` object to a string we can use in the API.
  *
- * The API does not support timezones. We send UTC time, that makes it consistent.
- *
  * @param {Date} date date to convert
- * @returns {String} string formatted "yyyy-mm-ddThh:mm:ss" (so, without a trailing 'Z').
+ * @returns {String} string formatted "yyyy-mm-ddThh:mm:ssZ"
  */
-function formatDateAsUTCWithoutTimezone(date) {
-    return date.toISOString().replace(/Z$/, '');
+function formatDateAsUTC(date) {
+    return date.toISOString();
 }
 
 function processClipboardDataDialog() {

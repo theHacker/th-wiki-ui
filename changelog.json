@@ -10,6 +10,10 @@
         {
           "type": "feature",
           "text": "Support for old Silk browser (Amazon Fire HD 10 tablet)"
+        },
+        {
+          "type": "feature",
+          "text": "Support for timezone-aware Timestamp API (displaying server's responses in local time)"
         }
       ]
     },

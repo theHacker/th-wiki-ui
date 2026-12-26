@@ -31,7 +31,7 @@
                                 </span>
 
                                 <div class="mt-3">
-                                    Next backup at <time class="fw-bold">{{ backups.nextAutomaticBackup }}</time>.
+                                    Next backup at <DateTime :datetime="backups.nextAutomaticBackup" class="fw-bold" />.
                                 </div>
                             </div>
 
@@ -104,7 +104,7 @@
                                             </span>
                                         </td>
                                         <td :class="retentionIconClass(backup.retention)">
-                                            <time>{{ backup.creationTime }}</time>
+                                            <DateTime :datetime="backup.creationTime" />
                                         </td>
                                         <td :class="retentionIconClass(backup.retention)">
                                             <span :title="`${backup.size} bytes`">
@@ -139,6 +139,7 @@ import ErrorMessage from "@/components/ErrorMessage.vue";
 import {handleError} from "@/helper/graphql-error-handling.js";
 import GridLayout from "@/components/layout/GridLayout.vue";
 import {formatBytes} from "@/helper/format-bytes.js";
+import DateTime from "@/components/DateTime.vue";
 
 useHead({
     title: 'Backups'
