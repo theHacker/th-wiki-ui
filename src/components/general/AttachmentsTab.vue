@@ -127,12 +127,12 @@
                                 <i :class="attachmentIconClass(attachment)" />
                                 {{ attachment.filename }}
                             </h5>
-                            <div class="card-title text-center my-3">
-                                <span v-if="!attachment.imageSize" class="fa-stack fa-6x opacity-50" title="No image">
+                            <div class="d-flex justify-content-center my-3">
+                                <span v-if="!attachment.imageSize" class="fa-stack fa-5x opacity-50" title="No image">
                                     <i class="fas fa-ban fa-flip-horizontal fa-stack-2x opacity-25" />
                                     <i class="fas fa-image fa-stack-1x" />
                                 </span>
-                                <a v-if="attachment.imageSize" target="_blank" :href="attachmentsThumbnails[attachment.id]">
+                                <a v-else target="_blank" :href="attachmentsThumbnails[attachment.id]">
                                     <img
                                         :src="attachmentsThumbnails[attachment.id]"
                                         class="img-thumbnail border-0"
@@ -545,5 +545,11 @@ function deleteAttachment(attachment) {
 
         width: calc($countButtons * 32px + ($countButtons - 1) * 0.25rem);
     }
+}
+
+.fa-stack {
+    // Fixes an issue when there is not enough space.
+    // fa-stack icon's are then not stacked centered correctly on top each other anymore.
+    flex-shrink: 0;
 }
 </style>
