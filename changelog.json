@@ -13,7 +13,7 @@
         },
         {
           "type": "feature",
-          "text": "Processing time zone offset from the server, displaying in local time"
+          "text": "Support for timezone-aware Timestamp API (displaying server's responses in local time)"
         }
       ]
     },
