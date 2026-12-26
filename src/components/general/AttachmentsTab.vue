@@ -122,12 +122,12 @@
             <div class="row g-2 row-cols-1 row-cols-md-2 row-cols-xl-3 row-cols-xxl-4">
                 <div class="col" v-for="attachment in attachments" :key="attachment.id">
                     <div class="card h-100">
-                        <div class="card-body">
+                        <div class="d-flex flex-column card-body">
                             <h5 class="card-title">
                                 <i :class="attachmentIconClass(attachment)" />
                                 {{ attachment.filename }}
                             </h5>
-                            <div class="d-flex justify-content-center my-3">
+                            <div class="d-flex flex-grow-1 justify-content-center align-items-center my-3">
                                 <span v-if="!attachment.imageSize" class="fa-stack fa-5x opacity-50" title="No image">
                                     <i class="fas fa-ban fa-flip-horizontal fa-stack-2x opacity-25" />
                                     <i class="fas fa-image fa-stack-1x" />
