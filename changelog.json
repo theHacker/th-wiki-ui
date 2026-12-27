@@ -14,6 +14,10 @@
         {
           "type": "feature",
           "text": "Support for timezone-aware Timestamp API (displaying server's responses in local time)"
+        },
+        {
+          "type": "feature",
+          "text": "Improvements for attachments (\"No image\" icon centered correctly, vertical centering for thumbnails, duplicate filename error is shown on upload, sorting)"
         }
       ]
     },
