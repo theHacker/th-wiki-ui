@@ -72,10 +72,16 @@
 
         <div class="col-12 col-sm-6">
             <label class="form-label">Filename</label>
-            <input class="form-control" type="text" v-model="model.filename" />
+            <input
+                v-model="model.filename"
+                class="form-control"
+                :class="{'is-invalid': !!fieldErrors.filename}"
+                type="text"
+            />
             <div class="form-text">
                 <small>You can rename a file before upload by editing this field.</small>
             </div>
+            <div v-if="fieldErrors.filename" class="invalid-feedback">{{ fieldErrors.filename }}</div>
         </div>
 
         <div class="col-12 col-sm-6">
@@ -91,9 +97,11 @@
             <textarea
                 v-model="model.description"
                 class="form-control"
+                :class="{'is-invalid': !!fieldErrors.description}"
                 rows="4"
                 placeholder="Optional description or comment"
             />
+            <div v-if="fieldErrors.description" class="invalid-feedback">{{ fieldErrors.description }}</div>
         </div>
 
         <div class="hstack gap-2">
@@ -135,6 +143,10 @@ defineProps({
     uploading: {
         type: Boolean,
         default: false
+    },
+    fieldErrors: {
+        type: Object,
+        default() { return {}; }
     }
 });
 

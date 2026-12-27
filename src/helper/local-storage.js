@@ -8,6 +8,8 @@ const UserPreferencesKeys = Object.freeze({
     ADMIN_TAGS__DENSE_TABLE: Symbol('ADMIN_TAGS__DENSE_TABLE'),
     // <AttachmentsTab>
     ATTACHMENTS__VIEW: Symbol('ATTACHMENTS__VIEW'),
+    ATTACHMENTS__SORTING_BY: Symbol('ATTACHMENTS__SORTING_BY'),
+    ATTACHMENTS__SORTING_DIR: Symbol('ATTACHMENTS__SORTING_DIR'),
     // <IssueView>
     ISSUE__FULL_WIDTH: Symbol('ISSUE__FULL_WIDTH'),
     // <IssueView> Dependency Graph
