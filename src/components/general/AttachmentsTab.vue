@@ -194,6 +194,7 @@
         <AttachmentUploadForm
             v-model="addAttachmentModel"
             :uploading="uploading"
+            :fieldErrors="fieldErrors"
             @submit="uploadAttachment"
             @cancel="resetAttachmentForm"
         />
@@ -242,6 +243,7 @@ const emit = defineEmits([
 ]);
 
 const errors = ref([]);
+const fieldErrors = ref({});
 
 const attachments = ref([]);
 const loading = ref(true);
@@ -276,6 +278,7 @@ watch(
 );
 
 function fetchData() {
+    fieldErrors.value = {};
     errors.value = [];
     attachments.value = [];
     loading.value = true;
@@ -351,7 +354,10 @@ function fetchData() {
             loading.value = false;
         })
         .catch(e => {
-            errors.value = handleError(e).genericErrors;
+            const handledErrors = handleError(e);
+
+            errors.value = handledErrors.genericErrors;
+            fieldErrors.value = handledErrors.fieldErrors;
         })
         .finally(() => {
             emit('attachmentsCountUpdated', attachments.value.length);
@@ -382,7 +388,10 @@ function loadAttachmentThumbnails(attachmentIds) {
             });
         })
         .catch(e => {
-            errors.value = handleError(e).genericErrors;
+            const handledErrors = handleError(e);
+
+            errors.value = handledErrors.genericErrors;
+            fieldErrors.value = handledErrors.fieldErrors;
         });
 }
 
@@ -390,6 +399,7 @@ async function uploadAttachment() {
     if (!props.wikiPageId && !props.issueId) return;
 
     errors.value = [];
+    fieldErrors.value = {};
     uploading.value = true;
 
     const file = addAttachmentModel.value.file;
@@ -439,7 +449,10 @@ async function uploadAttachment() {
             emit('attachmentsCountUpdated', attachments.value.length);
         })
         .catch(e => {
-            errors.value = handleError(e).genericErrors;
+            const handledErrors = handleError(e);
+
+            errors.value = handledErrors.genericErrors;
+            fieldErrors.value = handledErrors.fieldErrors;
         })
         .finally(() => {
             uploading.value = false;
@@ -477,7 +490,10 @@ function queryAttachmentData(attachment) {
             return data.attachment;
         })
         .catch(e => {
-            errors.value = handleError(e).genericErrors;
+            const handledErrors = handleError(e);
+
+            errors.value = handledErrors.genericErrors;
+            fieldErrors.value = handledErrors.fieldErrors;
         });
 }
 
@@ -501,6 +517,7 @@ async function openAttachment(attachment, download) {
 
 function deleteAttachment(attachment) {
     deleting.value = true;
+    fieldErrors.value = {};
     errors.value = [];
 
     axios
@@ -522,7 +539,10 @@ function deleteAttachment(attachment) {
             emit('attachmentsCountUpdated', attachments.value.length);
         })
         .catch(e => {
-            errors.value = handleError(e).genericErrors;
+            const handledErrors = handleError(e);
+
+            errors.value = handledErrors.genericErrors;
+            fieldErrors.value = handledErrors.fieldErrors;
         })
         .finally(() => {
             deleteDialogOpen.value = null;
