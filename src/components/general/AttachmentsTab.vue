@@ -52,7 +52,7 @@
                         />
                         <hr />
                         <BaseDropdownItem
-                            v-for="sortDir in AttachmentsSortingDirOptions"
+                            v-for="sortDir in SortingDirOptions"
                             :key="sortDir.value"
                             :icon="sortDir.icon"
                             :title="sortDir.title"
@@ -72,11 +72,35 @@
             <thead>
                 <tr>
                     <th>Icon</th>
-                    <th>Filename</th>
+                    <SortableColumnHead
+                        title="Filename"
+                        :sortingBy="AttachmentsSortingBy.FILENAME"
+                        :currentSortingBy="attachmentsSortingBy"
+                        :currentSortingDir="attachmentsSortingDir"
+                        @click="onSortableColumnHeadClick"
+                    />
                     <th>Description</th>
-                    <th>MIME Type</th>
-                    <th>Size</th>
-                    <th>Dimensions</th>
+                    <SortableColumnHead
+                        title="MIME Type"
+                        :sortingBy="AttachmentsSortingBy.MIME_TYPE"
+                        :currentSortingBy="attachmentsSortingBy"
+                        :currentSortingDir="attachmentsSortingDir"
+                        @click="onSortableColumnHeadClick"
+                    />
+                    <SortableColumnHead
+                        title="Size"
+                        :sortingBy="AttachmentsSortingBy.SIZE"
+                        :currentSortingBy="attachmentsSortingBy"
+                        :currentSortingDir="attachmentsSortingDir"
+                        @click="onSortableColumnHeadClick"
+                    />
+                    <SortableColumnHead
+                        title="Dimensions"
+                        :sortingBy="AttachmentsSortingBy.DIMENSIONS"
+                        :currentSortingBy="attachmentsSortingBy"
+                        :currentSortingDir="attachmentsSortingDir"
+                        @click="onSortableColumnHeadClick"
+                    />
                     <th>Commands</th>
                 </tr>
             </thead>
@@ -267,23 +291,6 @@ const AttachmentsSortingByOptions = [
         title: 'Dimensions'
     }
 ];
-
-const AttachmentsSortingDir = Object.freeze({
-    ASC: Symbol('ASC'),
-    DESC: Symbol('DESC')
-});
-
-const AttachmentsSortingDirOptions = [
-    {
-        value: AttachmentsSortingDir.ASC,
-        icon: 'arrow-down-short-wide',
-        title: 'Ascending'
-    }, {
-        value: AttachmentsSortingDir.DESC,
-        icon: 'arrow-down-wide-short',
-        title: 'Descending'
-    }
-];
 </script>
 
 <script setup>
@@ -301,6 +308,8 @@ import LoadingIndicator from "@/components/LoadingIndicator.vue";
 import {UserPreferencesKeys, refSyncStateToUserPreferences} from "@/helper/local-storage.js";
 import BaseDropdown from "@/components/BaseDropdown.vue";
 import BaseDropdownItem from "@/components/BaseDropdownItem.vue";
+import SortableColumnHead from "@/components/SortableColumnHead.vue";
+import {SortingDir, SortingDirOptions} from "@/components/SortableColumnHead.vue";
 
 const props = defineProps({
     // provide exactly one of them
@@ -342,9 +351,9 @@ const attachmentsSortingBy = refSyncStateToUserPreferences({
 });
 const attachmentsSortingDir = refSyncStateToUserPreferences({
     type: 'enum',
-    defaultValue: AttachmentsSortingDir.ASC,
+    defaultValue: SortingDir.ASC,
     key: UserPreferencesKeys.ATTACHMENTS__SORTING_DIR,
-    enumObject: AttachmentsSortingDir
+    enumObject: SortingDir
 });
 
 const attachmentsThumbnails = ref({});
@@ -395,7 +404,7 @@ const attachmentsSorted = computed(() => {
     }
     
     let sortFunction;
-    if (attachmentsSortingDir.value === AttachmentsSortingDir.ASC) {
+    if (attachmentsSortingDir.value === SortingDir.ASC) {
         sortFunction = baseSortFunction;
     } else {
         sortFunction = (a, b) => -baseSortFunction(a, b);
@@ -688,6 +697,19 @@ function deleteAttachment(attachment) {
             deleteDialogOpen.value = null;
             deleting.value = false;
         });
+}
+
+function onSortableColumnHeadClick(sortingBy) {
+    if (attachmentsSortingBy.value === sortingBy) {
+        if (attachmentsSortingDir.value === SortingDir.ASC) {
+            attachmentsSortingDir.value = SortingDir.DESC;
+        } else {
+            attachmentsSortingDir.value = SortingDir.ASC;
+        }
+    } else {
+        attachmentsSortingBy.value = sortingBy;
+        attachmentsSortingDir.value = SortingDir.ASC;
+    }
 }
 </script>
 
