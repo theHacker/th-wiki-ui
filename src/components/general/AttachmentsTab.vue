@@ -38,6 +38,30 @@
                         @click="attachmentsView = AttachmentsView.THUMBNAILS"
                     />
                 </div>
+            
+                <div class="btn-group">
+                    <BaseDropdown buttonClass="btn-text-lg" icon="sort" title="Sorting" color="light">
+                        <BaseDropdownItem
+                            v-for="sortBy in AttachmentsSortingByOptions"
+                            :key="sortBy.value"
+                            :icon="sortBy.icon"
+                            :title="sortBy.title"
+                            fixedWidth
+                            :disabled="sortBy.value === attachmentsSortingBy"
+                            @click="attachmentsSortingBy = sortBy.value"
+                        />
+                        <hr />
+                        <BaseDropdownItem
+                            v-for="sortDir in AttachmentsSortingDirOptions"
+                            :key="sortDir.value"
+                            :icon="sortDir.icon"
+                            :title="sortDir.title"
+                            fixedWidth
+                            :disabled="sortDir.value === attachmentsSortingDir"
+                            @click="attachmentsSortingDir = sortDir.value"
+                        />
+                    </BaseDropdown>
+                </div>
             </div>
         </div>
 
@@ -57,7 +81,7 @@
                 </tr>
             </thead>
             <tbody class="table-group-divider">
-                <tr v-for="attachment in attachments" :key="attachment.id">
+                <tr v-for="attachment in attachmentsSorted" :key="attachment.id">
                     <td>
                        <i :class="attachmentIconClass(attachment)" />
                     </td>
@@ -120,7 +144,7 @@
                 <i>No attachments.</i>
             </div>
             <div class="row g-2 row-cols-1 row-cols-md-2 row-cols-xl-3 row-cols-xxl-4">
-                <div class="col" v-for="attachment in attachments" :key="attachment.id">
+                <div class="col" v-for="attachment in attachmentsSorted" :key="attachment.id">
                     <div class="card h-100">
                         <div class="d-flex flex-column card-body">
                             <h5 class="card-title">
@@ -206,10 +230,64 @@ const AttachmentsView = Object.freeze({
     TABLE: Symbol('TABLE'),
     THUMBNAILS: Symbol('THUMBNAILS')
 });
+
+const AttachmentsSortingBy = Object.freeze({
+    FILENAME: Symbol('FILENAME'),
+    MIME_TYPE: Symbol('MIME_TYPE'),
+    SIZE: Symbol('SIZE'),
+    UPLOAD_TIME: Symbol('UPLOAD_TIME'),
+    LAST_MODIFIED_TIME: Symbol('LAST_MODIFIED_TIME'),
+    DIMENSIONS: Symbol('DIMENSIONS')
+});
+
+const AttachmentsSortingByOptions = [
+    {
+        value: AttachmentsSortingBy.FILENAME,
+        icon: 'a',
+        title: 'Filename'
+    }, {
+        value: AttachmentsSortingBy.MIME_TYPE,
+        icon: 'file-image',
+        title: 'MIME type'
+    }, {
+        value: AttachmentsSortingBy.SIZE,
+        icon: 'chart-pie',
+        title: 'Size'
+    }, {
+        value: AttachmentsSortingBy.UPLOAD_TIME,
+        icon: 'user-clock',
+        title: 'Upload time'
+    }, {
+        value: AttachmentsSortingBy.LAST_MODIFIED_TIME,
+        icon: 'clock',
+        title: 'Last modified time'
+    }, {
+        value: AttachmentsSortingBy.DIMENSIONS,
+        icon: 'ruler-combined',
+        title: 'Dimensions'
+    }
+];
+
+const AttachmentsSortingDir = Object.freeze({
+    ASC: Symbol('ASC'),
+    DESC: Symbol('DESC')
+});
+
+const AttachmentsSortingDirOptions = [
+    {
+        value: AttachmentsSortingDir.ASC,
+        icon: 'arrow-down-short-wide',
+        title: 'Ascending'
+    }, {
+        value: AttachmentsSortingDir.DESC,
+        icon: 'arrow-down-wide-short',
+        title: 'Descending'
+    }
+];
 </script>
 
 <script setup>
-import {ref, watch} from "vue";
+import {computed, ref, watch} from "vue";
 import BaseButton from "@/components/BaseButton.vue";
 import DeleteDialog from "@/components/DeleteDialog.vue";
 import AttachmentUploadForm from "@/components/general/AttachmentUploadForm.vue";
@@ -221,6 +299,8 @@ import {getIconForMimeType} from "@/helper/mime-type-icons.js";
 import ErrorMessage from "@/components/ErrorMessage.vue";
 import LoadingIndicator from "@/components/LoadingIndicator.vue";
 import {UserPreferencesKeys, refSyncStateToUserPreferences} from "@/helper/local-storage.js";
+import BaseDropdown from "@/components/BaseDropdown.vue";
+import BaseDropdownItem from "@/components/BaseDropdownItem.vue";
 
 const props = defineProps({
     // provide exactly one of them
@@ -254,6 +334,18 @@ const attachmentsView = refSyncStateToUserPreferences({
     key: UserPreferencesKeys.ATTACHMENTS__VIEW,
     enumObject: AttachmentsView
 });
+const attachmentsSortingBy = refSyncStateToUserPreferences({
+    type: 'enum',
+    defaultValue: AttachmentsSortingBy.UPLOAD_TIME,
+    key: UserPreferencesKeys.ATTACHMENTS__SORTING_BY,
+    enumObject: AttachmentsSortingBy
+});
+const attachmentsSortingDir = refSyncStateToUserPreferences({
+    type: 'enum',
+    defaultValue: AttachmentsSortingDir.ASC,
+    key: UserPreferencesKeys.ATTACHMENTS__SORTING_DIR,
+    enumObject: AttachmentsSortingDir
+});
 
 const attachmentsThumbnails = ref({});
 
@@ -267,6 +359,50 @@ const uploading = ref(false);
 
 const deleteDialogOpen = ref(null);
 const deleting = ref(false);
+
+const attachmentsSorted = computed(() => {
+    let baseSortFunction;
+    switch (attachmentsSortingBy.value) {
+        case AttachmentsSortingBy.FILENAME:
+            baseSortFunction = (a, b) => a.filename.localeCompare(b.filename);
+            break;
+        case AttachmentsSortingBy.MIME_TYPE:
+            baseSortFunction = (a, b) => a.mimeType.localeCompare(b.mimeType);
+            break;
+        case AttachmentsSortingBy.SIZE:
+            baseSortFunction = (a, b) => a.size - b.size;
+            break;
+        case AttachmentsSortingBy.UPLOAD_TIME:
+        default:
+            baseSortFunction = (a, b) => new Date(a.uploadTime).getTime() - new Date(b.uploadTime).getTime();
+            break;
+        case AttachmentsSortingBy.LAST_MODIFIED_TIME:
+            baseSortFunction = (a, b) => {
+                const millisA = a.lastModifiedTime != null ? new Date(a.lastModifiedTime).getTime() : 0;
+                const millisB = b.lastModifiedTime != null ? new Date(b.lastModifiedTime).getTime() : 0;
+                
+                return millisA - millisB;
+            };
+            break;
+        case AttachmentsSortingBy.DIMENSIONS:
+            baseSortFunction = (a, b) => {
+                const sizeA = a.imageSize ? a.imageSize.width * a.imageSize.height : 0;
+                const sizeB = b.imageSize ? b.imageSize.width * b.imageSize.height : 0;
+
+                return sizeA - sizeB;
+            };
+            break;
+    }
+    
+    let sortFunction;
+    if (attachmentsSortingDir.value === AttachmentsSortingDir.ASC) {
+        sortFunction = baseSortFunction;
+    } else {
+        sortFunction = (a, b) => -baseSortFunction(a, b);
+    }
+    
+    return attachments.value.toSorted(sortFunction);
+});
 
 watch(
     [
@@ -290,6 +426,8 @@ function fetchData() {
             id
             filename
             description
+            lastModifiedTime
+            uploadTime
             size
             mimeType
             imageSize {
@@ -424,6 +562,8 @@ async function uploadAttachment() {
                             id
                             filename
                             description
+                            lastModifiedTime
+                            uploadTime
                             size
                             mimeType
                             imageSize {
