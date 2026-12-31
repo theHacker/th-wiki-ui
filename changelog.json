@@ -1,7 +1,9 @@
 {
   "$schema": "./changelog.schema.json",
   "versions": {
-    "UNRELEASED": {
+    "1.4.0": {
+      "date": "2026-12-31",
+      "title": "Time zone offsets and attachment improvements",
       "changes": [
         {
           "type": "feature",

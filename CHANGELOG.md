@@ -10,6 +10,14 @@ Changelog
   article h3 { font-size: 1.25rem }
 </style>
 
+## 📦️ **1.4.0** · Time zone offsets and attachment improvements · _2026-12-31_
+
+### Changes
+- ✨️ Improved page `<title>` for bookmarking
+- ✨️ Support for old Silk browser (Amazon Fire HD 10 tablet)
+- ✨️ Support for timezone-aware Timestamp API (displaying server's responses in local time)
+- ✨️ Improvements for attachments ("No image" icon centered correctly, vertical centering for thumbnails, duplicate filename error is shown on upload, sorting)
+
 ## 📦️ **1.3.0** · Changelog and automated public release · _2026-05-12_
 
 ### Changes
